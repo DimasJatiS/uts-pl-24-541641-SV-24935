@@ -14,6 +14,7 @@ const isEdit = computed(() => Boolean(props.id))
 const form = reactive({ coin_id: '', amount: '', avg_buy_price_usd: '', notes: '' })
 const coins = ref([])
 const editingCoin = ref(null)
+const loadedAmount = ref(null)
 const loading = ref(true)
 const submitting = ref(false)
 const error = ref({ message: '', fields: {} })
@@ -27,6 +28,7 @@ onMounted(async () => {
       const holding = await holdingsApi.get(props.id)
       editingCoin.value = holding.coin
       form.amount = holding.amount
+      loadedAmount.value = holding.amount
       form.avg_buy_price_usd = holding.avg_buy_price_usd
       form.notes = holding.notes ?? ''
     } else {
@@ -46,8 +48,10 @@ async function submit() {
   submitting.value = true
   error.value = { message: '', fields: {} }
 
+  // Saldo bisa 0 setelah jual habis; kirim amount hanya jika diubah supaya edit catatan tetap bisa.
+  const amount = normalizeNumber(form.amount)
   const payload = {
-    amount: normalizeNumber(form.amount),
+    ...(isEdit.value && amount === loadedAmount.value ? {} : { amount }),
     avg_buy_price_usd: normalizeNumber(form.avg_buy_price_usd),
     notes: form.notes.trim() || null,
   }
