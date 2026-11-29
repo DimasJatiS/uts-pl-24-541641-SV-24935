@@ -1,0 +1,233 @@
+openapi: 3.1.0
+info:
+  title: ChainFolio — Transaksi beli/jual
+  version: 1.0.0
+  description: |
+    Endpoint fitur transaksi beli/jual per holding.
+    Semua angka dikirim sebagai string supaya presisi desimal tidak hilang.
+    Membeli mengubah harga beli rata-rata (rata-rata tertimbang, 8 desimal, half-up).
+    Menjual hanya mengurangi jumlah koin; harga beli rata-rata tidak berubah.
+    Catatan: `POST /api/holdings` (endpoint lama) kini juga mencatat satu transaksi `buy` awal.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+
+paths:
+  /api/holdings/{holding}/transactions:
+    parameters:
+      - name: holding
+        in: path
+        required: true
+        description: ID holding milik user yang login.
+        schema:
+          type: integer
+    get:
+      operationId: listTransactions
+      summary: Riwayat transaksi sebuah holding, terbaru dulu
+      responses:
+        '200':
+          description: Daftar transaksi, diurutkan dari id terbesar.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Transaction'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createTransaction
+      summary: Catat transaksi beli atau jual
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionInput'
+            examples:
+              beli:
+                value: { type: buy, amount: '0.1', price_usd: '70000' }
+              jual:
+                value: { type: sell, amount: '0.05', price_usd: '80000' }
+      responses:
+        '201':
+          description: Transaksi tercatat; holding sudah diperbarui.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [transaction, holding]
+                    properties:
+                      transaction:
+                        $ref: '#/components/schemas/Transaction'
+                      holding:
+                        $ref: '#/components/schemas/Holding'
+              example:
+                data:
+                  transaction:
+                    id: 12
+                    type: buy
+                    amount: '0.1'
+                    price_usd: '70000'
+                    total_usd: '7000.00'
+                    created_at: '2026-11-29T10:00:00+00:00'
+                  holding:
+                    id: 3
+                    coin: { id: bitcoin, symbol: BTC, name: Bitcoin }
+                    amount: '0.2'
+                    avg_buy_price_usd: '65000'
+                    notes: null
+                    created_at: '2026-11-20T08:00:00+00:00'
+                    updated_at: '2026-11-29T10:00:00+00:00'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Input tidak valid, atau jumlah jual melebihi saldo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              examples:
+                oversell:
+                  value:
+                    message: Jumlah jual melebihi saldo yang dimiliki (0.15 BTC).
+                    errors:
+                      amount: ['Jumlah jual melebihi saldo yang dimiliki (0.15 BTC).']
+                input_tidak_valid:
+                  value:
+                    message: Data yang dikirim tidak valid.
+                    errors:
+                      type: ['Jenis transaksi harus buy atau sell.']
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token Sanctum dari POST /api/login.
+
+  schemas:
+    TransactionInput:
+      type: object
+      required: [type, amount, price_usd]
+      properties:
+        type:
+          type: string
+          enum: [buy, sell]
+        amount:
+          type: string
+          description: Jumlah koin, > 0, maksimal 10 desimal, maksimal 999999999999.
+          example: '0.1'
+        price_usd:
+          type: string
+          description: Harga per koin dalam USD, >= 0, maksimal 8 desimal, maksimal 9999999999.
+          example: '70000'
+
+    Transaction:
+      type: object
+      required: [id, type, amount, price_usd, total_usd, created_at]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [buy, sell]
+        amount:
+          type: string
+          example: '0.1'
+        price_usd:
+          type: string
+          example: '70000'
+        total_usd:
+          type: string
+          description: amount × price_usd, 2 desimal half-up.
+          example: '7000.00'
+        created_at:
+          type: string
+          format: date-time
+
+    Coin:
+      type: object
+      required: [id, symbol, name]
+      properties:
+        id: { type: string, example: bitcoin }
+        symbol: { type: string, example: BTC }
+        name: { type: string, example: Bitcoin }
+
+    Holding:
+      type: object
+      required: [id, amount, avg_buy_price_usd]
+      properties:
+        id:
+          type: integer
+        coin:
+          $ref: '#/components/schemas/Coin'
+        amount:
+          type: string
+          description: Saldo koin setelah transaksi; bisa "0" setelah jual habis.
+          example: '0.2'
+        avg_buy_price_usd:
+          type: string
+          example: '65000'
+        notes:
+          type: [string, 'null']
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Message:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+  responses:
+    Unauthenticated:
+      description: Token tidak ada, salah, atau kedaluwarsa.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
+          example:
+            message: Unauthenticated.
+    NotFound:
+      description: Holding tidak ada atau milik user lain.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
+          example:
+            message: Data tidak ditemukan.

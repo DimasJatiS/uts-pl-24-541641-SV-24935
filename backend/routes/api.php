@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CoinController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\HoldingController;
 use App\Http\Controllers\Api\PortfolioController;
+use App\Http\Controllers\Api\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,6 +32,9 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('/coins', [CoinController::class, 'index'])->name('coins.index');
 
     Route::apiResource('holdings', HoldingController::class);
+
+    Route::get('/holdings/{holding}/transactions', [TransactionController::class, 'index'])->name('holdings.transactions.index');
+    Route::post('/holdings/{holding}/transactions', [TransactionController::class, 'store'])->name('holdings.transactions.store');
 
     Route::get('/portfolio/summary', [PortfolioController::class, 'summary'])->name('portfolio.summary');
 });

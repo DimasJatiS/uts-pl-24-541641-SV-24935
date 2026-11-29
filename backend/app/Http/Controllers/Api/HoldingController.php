@@ -10,6 +10,7 @@ use App\Models\Holding;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -33,7 +34,17 @@ class HoldingController extends Controller
      */
     public function store(StoreHoldingRequest $request): JsonResponse
     {
-        $holding = $request->user()->holdings()->create($request->validated());
+        // Holding baru langsung punya transaksi beli awal supaya riwayat cocok dengan saldo.
+        $holding = DB::transaction(function () use ($request) {
+            $holding = $request->user()->holdings()->create($request->validated());
+            $holding->transactions()->create([
+                'type' => 'buy',
+                'amount' => $holding->amount,
+                'price_usd' => $holding->avg_buy_price_usd,
+            ]);
+
+            return $holding;
+        });
 
         Log::info('holding.created', [
             'actor_type' => 'authenticated_user',

@@ -21,6 +21,12 @@ export const holdingsApi = {
   remove: (id) => http.delete(`/holdings/${encodeURIComponent(id)}`).then((r) => r.data),
 }
 
+export const transactionsApi = {
+  list: (holdingId) => http.get(`/holdings/${encodeURIComponent(holdingId)}/transactions`).then((r) => r.data.data),
+  create: (holdingId, payload) =>
+    http.post(`/holdings/${encodeURIComponent(holdingId)}/transactions`, payload).then((r) => r.data.data),
+}
+
 export const portfolioApi = {
   summary: () => http.get('/portfolio/summary').then((r) => r.data.data),
 }
