@@ -80,6 +80,8 @@ Postman Collection ada di [`docs/postman/`](docs/postman/ChainFolio.postman_coll
 | GET | `/api/holdings/{id}` | Bearer | 200, 401, 404 |
 | PUT | `/api/holdings/{id}` | Bearer | 200, 401, 404, 422 |
 | DELETE | `/api/holdings/{id}` | Bearer | 200, 401, 404 |
+| GET | `/api/holdings/{id}/transactions` | Bearer | 200, 401, 404 |
+| POST | `/api/holdings/{id}/transactions` | Bearer | 201, 401, 404, 422 |
 | GET | `/api/portfolio/summary` | Bearer | 200, 401 |
 
 ## Git workflow
