@@ -1,12 +1,30 @@
+# ===========================================================================
+# Aturan alarm ChainFolio
+# Lihat statusnya di http://localhost:9090/alerts
+#   inactive -> kondisi belum terpenuhi
+#   pending  -> kondisi terpenuhi, tetapi belum selama durasi "for"
+#   firing   -> kondisi terpenuhi terus-menerus selama durasi "for"
+# ===========================================================================
 groups:
-  - name: chainfolio
+  - name: chainfolio-ketersediaan
     rules:
-      - alert: BackendDown
+      - alert: BackendChainFolioMati
+        # up = 0 berarti Prometheus gagal mengambil metrik dari backend:
+        # container mati, crash, atau tidak bisa dijangkau di jaringan.
         expr: up{job="chainfolio-backend"} == 0
+
         for: 1m
         labels:
           severity: critical
+          service: backend
         annotations:
-          summary: "Backend ChainFolio down lebih dari 1 menit"
-          description: "Prometheus tidak bisa scrape {{ $labels.instance }}, API kemungkinan tidak bisa diakses."
-          action: "Cek docker compose ps backend dan docker compose logs --tail=100 backend, lalu jalankan docker compose up -d backend."
+          summary: "Backend ChainFolio ({{ $labels.instance }}) tidak bisa dijangkau selama lebih dari 1 menit"
+          description: >-
+            Prometheus gagal mengambil metrik dari {{ $labels.instance }} sejak lebih dari 1 menit.
+            Seluruh endpoint /api (login, holdings, portfolio) kemungkinan besar ikut gagal
+            sehingga pengguna tidak bisa membuka portofolionya.
+          tindakan_pertama: >-
+            Jalankan "docker compose ps backend" untuk melihat apakah container berhenti atau unhealthy,
+            lalu "docker compose logs --tail=100 backend" untuk mencari penyebabnya.
+            Jika container berhenti, hidupkan kembali dengan "docker compose up -d backend"
+            dan pastikan http://localhost:8080/api/health membalas 200.
