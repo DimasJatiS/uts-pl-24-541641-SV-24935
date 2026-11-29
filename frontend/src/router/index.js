@@ -22,6 +22,13 @@ const routes = [
     meta: { requiresAuth: true, title: 'Edit holding' },
   },
   {
+    path: '/holdings/:id/transactions',
+    name: 'holding-transactions',
+    component: () => import('../views/TransactionsView.vue'),
+    props: true,
+    meta: { requiresAuth: true, title: 'Transaksi' },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('../views/LoginView.vue'),

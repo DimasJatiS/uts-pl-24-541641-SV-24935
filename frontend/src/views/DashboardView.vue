@@ -128,6 +128,7 @@ onMounted(load)
                 <span v-else class="muted">—</span>
               </td>
               <td class="row-actions">
+                <RouterLink class="btn btn-small" :to="{ name: 'holding-transactions', params: { id: row.holding_id } }">Transaksi</RouterLink>
                 <RouterLink class="btn btn-small" :to="{ name: 'holding-edit', params: { id: row.holding_id } }">Edit</RouterLink>
                 <button
                   class="btn btn-small btn-danger"
