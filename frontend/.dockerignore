@@ -19,3 +19,10 @@ dist/
 Dockerfile
 .dockerignore
 *.md
+
+# Test tidak dibutuhkan di image
+tests/
+coverage/
+*.test.*
+*.spec.*
+.DS_Store
