@@ -30,6 +30,10 @@ RUN npm run build
 # ── 2. runtime ───────────────────────────────────────────────────────────────
 FROM ${NGINX_IMAGE} AS runtime
 
+USER root
+
+RUN apk add --no-cache --upgrade brotli-libs
+
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 
