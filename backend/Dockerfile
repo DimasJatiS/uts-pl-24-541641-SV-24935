@@ -3,7 +3,7 @@
 # ===========================================================================
 # Image backend ChainFolio: Laravel 12 yang dilayani FrankenPHP (Alpine)
 # ===========================================================================
-ARG FRANKENPHP_IMAGE=dunglas/frankenphp:1.13.2-php8.5-alpine@sha256:77165c47b61db89f82e4c6f95b0e949901d377edacafb0a1a554b9c44256013d
+ARG FRANKENPHP_IMAGE=dunglas/frankenphp:1.14.1-php8.5-alpine@sha256:c249f279255f4d49742e4cce05e0b6e47e09e4df6ff4beaf593d0e7d28c7a61c
 
 # ---------------------------------------------------------------------------
 # Tahap 1 - vendor
