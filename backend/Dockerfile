@@ -3,7 +3,7 @@
 # ===========================================================================
 # Image backend ChainFolio: Laravel 12 yang dilayani FrankenPHP (Alpine)
 # ===========================================================================
-ARG FRANKENPHP_IMAGE=dunglas/frankenphp:1.13.2-php8.5-trixie
+ARG FRANKENPHP_IMAGE=dunglas/frankenphp:1.13.2-php8.5-alpine@sha256:77165c47b61db89f82e4c6f95b0e949901d377edacafb0a1a554b9c44256013d
 
 # ---------------------------------------------------------------------------
 # Tahap 1 - vendor
@@ -29,8 +29,10 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative
 # ---------------------------------------------------------------------------
 FROM ${FRANKENPHP_IMAGE} AS runtime
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache curl
+
+# RUN apt-get update && apt-get install -y --no-install-recommends curl \
+#     && rm -rf /var/lib/apt/lists/*
 
 RUN install-php-extensions pdo_mysql intl zip opcache pcntl
 
@@ -39,11 +41,16 @@ COPY docker/php.ini $PHP_INI_DIR/conf.d/zz-app.ini
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile
 
 # Buat grup dan user non-root 'laravel'
-RUN groupadd --gid 1000 laravel \
-    && useradd --uid 1000 --gid laravel --home-dir /app --no-create-home \
-        --shell /usr/sbin/nologin laravel \
+RUN addgroup -g 1000 -S laravel \
+    && adduser -u 1000 -G laravel -h /app -H -s /sbin/nologin -S -D laravel \
     && mkdir -p /app /config/caddy /data/caddy \
     && chown -R laravel:laravel /app /config /data
+
+# RUN groupadd --gid 1000 laravel \
+#     && useradd --uid 1000 --gid laravel --home-dir /app --no-create-home \
+#         --shell /usr/sbin/nologin laravel \
+#     && mkdir -p /app /config/caddy /data/caddy \
+#     && chown -R laravel:laravel /app /config /data
 
 WORKDIR /app
 
