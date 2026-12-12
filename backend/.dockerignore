@@ -41,3 +41,10 @@ bootstrap/cache/*.php
 Dockerfile
 .dockerignore
 *.md
+
+# Lain-lain
+coverage/
+*.test.*
+*.spec.*
+*.log
+.DS_Store
