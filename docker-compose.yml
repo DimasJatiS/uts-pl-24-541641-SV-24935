@@ -73,8 +73,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "${BACKEND_PORT:-8000}:8000"
     networks:
       - chainfolio-net
     dns_opt:
@@ -105,7 +103,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "${FRONTEND_PORT:-8080}:8080"
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
     networks:
       - chainfolio-net
     healthcheck:
@@ -207,13 +205,16 @@ services:
     restart: unless-stopped
     command:
       - --path.procfs=/host/proc
-      - --path.sysfs=/host/sys
-      - --path.rootfs=/rootfs
-      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+      # Least privilege: dashboard hanya memakai CPU & memori, collector lain dimatikan
+      # sehingga mount / dan /sys host tidak diperlukan lagi.
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.meminfo
     volumes:
       - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /:/rootfs:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     networks:
       - chainfolio-net
     logging: *logging-terbatas
