@@ -2,7 +2,7 @@
 .env
 .env.*
 !.env.example
-
+    
 # OS / editor
 .DS_Store
 Thumbs.db
@@ -24,3 +24,7 @@ WhatsApp*
 *.pdf
 *.docx
 ~$*
+
+docs/
+
+.omc/
