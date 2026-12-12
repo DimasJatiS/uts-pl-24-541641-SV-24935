@@ -29,7 +29,7 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative
 # ---------------------------------------------------------------------------
 FROM ${FRANKENPHP_IMAGE} AS runtime
 
-RUN apk add --no-cache --upgrade brotli-libs curl
+RUN apk add --no-cache --upgrade brotli-libs curl libxml2
 
 # RUN apt-get update && apt-get install -y --no-install-recommends curl \
 #     && rm -rf /var/lib/apt/lists/*

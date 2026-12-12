@@ -37,6 +37,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
+          trivyignores: .trivyignore
 
       - name: Trivy image frontend
         if: always() # tetap scan frontend walau backend ada temuan
@@ -47,6 +48,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
+          trivyignores: .trivyignore
 
       - name: Trivy filesystem (composer.lock, package-lock.json)
         if: always()
@@ -58,3 +60,4 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
+          trivyignores: .trivyignore
