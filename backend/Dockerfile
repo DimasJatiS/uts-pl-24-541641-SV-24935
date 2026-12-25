@@ -3,7 +3,7 @@
 # ===========================================================================
 # Image backend ChainFolio: Laravel 12 yang dilayani FrankenPHP (Alpine)
 # ===========================================================================
-ARG FRANKENPHP_IMAGE=dunglas/frankenphp:1.14.1-php8.5-alpine@sha256:c249f279255f4d49742e4cce05e0b6e47e09e4df6ff4beaf593d0e7d28c7a61c
+ARG FRANKENPHP_IMAGE=dunglas/frankenphp:1.14.3-php8.5-alpine@sha256:8b15993933947cce4fa9dc1f071f4c97cb58642d5ec7dd72ff8145330ca41dc6
 
 # ---------------------------------------------------------------------------
 # Tahap 1 - vendor
@@ -29,7 +29,7 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative
 # ---------------------------------------------------------------------------
 FROM ${FRANKENPHP_IMAGE} AS runtime
 
-RUN apk add --no-cache --upgrade brotli-libs curl libxml2
+RUN apk add --no-cache --upgrade brotli-libs curl libxml2 busybox busybox-binsh ssl_client sqlite-libs
 
 # RUN apt-get update && apt-get install -y --no-install-recommends curl \
 #     && rm -rf /var/lib/apt/lists/*
